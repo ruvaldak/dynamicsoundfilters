@@ -18,18 +18,17 @@ package me.andre111.dynamicsf.mixin;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-
+import com.mojang.blaze3d.audio.Channel;
 import me.andre111.dynamicsf.interfaces.SourceWithID;
-import net.minecraft.client.sound.Source;
 
-@Mixin(Source.class)
+@Mixin(Channel.class)
 public class MixinSource implements SourceWithID {
 	@Shadow
 	@Final
-	private int pointer;
+	private int source;
 	
 	@Override
 	public int getID() {
-		return pointer;
+		return source;
 	}
 }

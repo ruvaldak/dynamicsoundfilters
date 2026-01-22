@@ -22,17 +22,28 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 
+import net.minecraft.resources.Identifier;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.TypeAdapter;
+import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
-
-import net.minecraft.util.Identifier;
 
 public class Config {
 	private static Gson gson;
 	static {
 		gson = new GsonBuilder()
-				.registerTypeAdapter(Identifier.class, new Identifier.Serializer())
+				.registerTypeAdapter(Identifier.class, new TypeAdapter<Identifier>() {
+                    @Override
+                    public void write(JsonWriter out, Identifier value) throws IOException {
+                        out.value(value.toString());
+                    }
+
+                    @Override
+                    public Identifier read(JsonReader in) throws IOException {
+                        return Identifier.parse(in.nextString());
+                    }
+                })
 				.create();
 	}
 	

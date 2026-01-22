@@ -23,14 +23,14 @@ import me.andre111.dynamicsf.filter.ObstructionFilter;
 import me.andre111.dynamicsf.filter.ReverbFilter;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.sound.SoundInstance;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SoundInstance;
 
 @Environment(EnvType.CLIENT)
 public class FilterManager {
 	private boolean disabled = false;
 	
-	public void updateGlobal(MinecraftClient client) {
+	public void updateGlobal(Minecraft client) {
 		if(disabled) return;
 		
 		ReverbFilter.updateGlobal(client);
@@ -39,14 +39,14 @@ public class FilterManager {
 	
 	public void updateSoundInstance(SoundInstance soundInstance, int sourceID) {
 		if(disabled) return;
-		if(Config.getData().general.isIgnoredSoundEvent(soundInstance.getId())) return;
+		if(Config.getData().general.isIgnoredSoundEvent(soundInstance.getIdentifier())) return;
 		
 		boolean includeReverb = ReverbFilter.updateSoundInstance(soundInstance);
 		boolean includeLowPass = ObstructionFilter.updateSoundInstance(soundInstance);
 		
 		AL11.alSourcei(sourceID, EXTEfx.AL_DIRECT_FILTER, includeLowPass ? ObstructionFilter.getID() : 0);
 		AL11.alSource3i(sourceID, EXTEfx.AL_AUXILIARY_SEND_FILTER, includeReverb ? ReverbFilter.getSlot() : 0, 0, includeLowPass ? ObstructionFilter.getID() : 0);
-		
+
 		// retry once on error
 		int error = AL11.alGetError();
 		if(error != AL11.AL_NO_ERROR) {

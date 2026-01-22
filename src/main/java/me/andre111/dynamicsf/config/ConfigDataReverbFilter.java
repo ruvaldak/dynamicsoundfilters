@@ -20,27 +20,26 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.FlowerPotBlock;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.registry.Registries;
-import net.minecraft.sound.BlockSoundGroup;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.EmptyBlockView;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.FlowerPotBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 public class ConfigDataReverbFilter {
 	public static final List<Identifier> DEFAULT_LOW_REVERB_BLOCKS = new ArrayList<>();
 	public static final List<Identifier> DEFAULT_HIGH_REVERB_BLOCKS = new ArrayList<>();
 	static {
-		for(Block block : Registries.BLOCK) {
-			Identifier blockID = Registries.BLOCK.getId(block);
-			BlockState state = block.getDefaultState();
+		for(Block block : BuiltInRegistries.BLOCK) {
+			Identifier blockID = BuiltInRegistries.BLOCK.getKey(block);
+			BlockState state = block.defaultBlockState();
 			
 			// special overrides
-			if(state.getCollisionShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN, ShapeContext.absent()).isEmpty()) {
+			if(state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, CollisionContext.empty()).isEmpty()) {
 				continue;
 			}
 			if(block instanceof FlowerPotBlock) {
@@ -48,92 +47,92 @@ public class ConfigDataReverbFilter {
 				continue;
 			}
 			
-			BlockSoundGroup soundGroup = state.getSoundGroup();
+			SoundType soundGroup = state.getSoundType();
 			// Groups in comments are skipped -> mid reverb
 			// INTENTIONALLY_EMPTY
-			if(soundGroup == BlockSoundGroup.WOOD) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.WOOD) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
 			// GRAVEL
-			if(soundGroup == BlockSoundGroup.GRASS) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.LILY_PAD) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.STONE) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.METAL) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.GLASS) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.WOOL) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.GRASS) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.LILY_PAD) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.STONE) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.METAL) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.GLASS) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.WOOL) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
 			// SAND
-			if(soundGroup == BlockSoundGroup.SNOW) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.POWDER_SNOW) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.SNOW) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.POWDER_SNOW) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
 			// LADDER, ANVIL
-			if(soundGroup == BlockSoundGroup.SLIME) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.HONEY) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.WET_GRASS) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.SLIME_BLOCK) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.HONEY_BLOCK) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.WET_GRASS) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
 			// CORAL, BAMBOO, BAMBOO_SAPLING, SCAFFOLDING
-			if(soundGroup == BlockSoundGroup.SWEET_BERRY_BUSH) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.CROP) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.STEM) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.VINE) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.NETHER_WART) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.SWEET_BERRY_BUSH) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.CROP) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.HARD_CROP) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.VINE) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.NETHER_WART) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
 			// LANTERN, NETHER_STEM, NYLIUM, FUNGUS
-			if(soundGroup == BlockSoundGroup.ROOTS) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.SHROOMLIGHT) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.WEEPING_VINES) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.WEEPING_VINES_LOW_PITCH) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.ROOTS) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.SHROOMLIGHT) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.WEEPING_VINES) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.TWISTING_VINES) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
 			// SOUL_SAND, SOUL_SOIL
-			if(soundGroup == BlockSoundGroup.BASALT) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.BASALT) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
 			// WART_BLOCK, NETHERRACK
-			if(soundGroup == BlockSoundGroup.NETHER_BRICKS) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.NETHER_BRICKS) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
 			// NETHER_SPROUTS, NETHER_ORE
-			if(soundGroup == BlockSoundGroup.BONE) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.NETHERITE) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.ANCIENT_DEBRIS) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.LODESTONE) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.BONE_BLOCK) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.NETHERITE_BLOCK) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.ANCIENT_DEBRIS) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.LODESTONE) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
 			// CHAIN, NETHER_GOLD_ORE
-			if(soundGroup == BlockSoundGroup.GILDED_BLACKSTONE) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.GILDED_BLACKSTONE) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
 			// CANDLE
-			if(soundGroup == BlockSoundGroup.AMETHYST_BLOCK) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.AMETHYST) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
 			// AMETHYST_CLUSTER, SMALL_AMETHYST_BUD, MEDIUM_AMETHYST_BUD, LARGE_AMETHYST_BUD
-			if(soundGroup == BlockSoundGroup.TUFF) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.CALCITE) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.DRIPSTONE_BLOCK) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.POINTED_DRIPSTONE) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.COPPER) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.CAVE_VINES) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.SPORE_BLOSSOM) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.AZALEA) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.FLOWERING_AZALEA) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.MOSS_CARPET) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.PINK_PETALS) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.MOSS_BLOCK) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.BIG_DRIPLEAF) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.SMALL_DRIPLEAF) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.TUFF) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.CALCITE) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.DRIPSTONE_BLOCK) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.POINTED_DRIPSTONE) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.COPPER) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.CAVE_VINES) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.SPORE_BLOSSOM) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.AZALEA) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.FLOWERING_AZALEA) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.MOSS_CARPET) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.PINK_PETALS) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.MOSS) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.BIG_DRIPLEAF) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.SMALL_DRIPLEAF) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
 			// ROOTED_DIRT, HANGING_ROOTS
-			if(soundGroup == BlockSoundGroup.AZALEA_LEAVES) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.SCULK_SENSOR) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.SCULK_CATALYST) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.SCULK) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.SCULK_VEIN) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.SCULK_SHRIEKER) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.AZALEA_LEAVES) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.SCULK_SENSOR) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.SCULK_CATALYST) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.SCULK) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.SCULK_VEIN) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.SCULK_SHRIEKER) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
 			// GLOW_LICHEN
-			if(soundGroup == BlockSoundGroup.DEEPSLATE) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.DEEPSLATE_BRICKS) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.DEEPSLATE_TILES) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.POLISHED_DEEPSLATE) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.DEEPSLATE) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.DEEPSLATE_BRICKS) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.DEEPSLATE_TILES) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.POLISHED_DEEPSLATE) DEFAULT_HIGH_REVERB_BLOCKS.add(blockID);
 			// FROGLIGHT, FROGSPAWN
-			if(soundGroup == BlockSoundGroup.MANGROVE_ROOTS) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.MUDDY_MANGROVE_ROOTS) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.MUD) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.MUD_BRICKS) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.PACKED_MUD) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.MANGROVE_ROOTS) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.MUDDY_MANGROVE_ROOTS) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.MUD) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.MUD_BRICKS) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.PACKED_MUD) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
 			// HANGING_SIGN, NETHER_WOOD_HANGING_SIGN, BAMBOO_WOOD_HANGING_SIGN
-			if(soundGroup == BlockSoundGroup.BAMBOO_WOOD) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.NETHER_WOOD) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.CHERRY_WOOD) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.BAMBOO_WOOD) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.NETHER_WOOD) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.CHERRY_WOOD) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
 			// CHERRY_SAPLING
-			if(soundGroup == BlockSoundGroup.CHERRY_LEAVES) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.CHERRY_LEAVES) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
 			// CHERRY_WOOD_HANGING_SIGN
-			if(soundGroup == BlockSoundGroup.CHISELED_BOOKSHELF) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.CHISELED_BOOKSHELF) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
 			// SUSPICIOUS_SAND, SUSPICIOUS_GRAVEL, DECORATED_POT, DECORATED_POT_SHATTER
-			if(soundGroup == BlockSoundGroup.SPONGE) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
-			if(soundGroup == BlockSoundGroup.WET_SPONGE) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.SPONGE) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
+			if(soundGroup == SoundType.WET_SPONGE) DEFAULT_LOW_REVERB_BLOCKS.add(blockID);
 		}
 	}
 	
@@ -169,7 +168,7 @@ public class ConfigDataReverbFilter {
 	
 	private void calculateCache() {
 		if(!cached) {
-			dimensionBaseReverbMap = ConfigHelper.parseToMap(dimensionBaseReverb, Identifier::of, Float::parseFloat);
+			dimensionBaseReverbMap = ConfigHelper.parseToMap(dimensionBaseReverb, Identifier::parse, Float::parseFloat);
 			
 			cached = true;
 		}

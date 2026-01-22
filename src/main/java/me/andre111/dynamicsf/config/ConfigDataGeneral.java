@@ -19,8 +19,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
-
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
 
 public class ConfigDataGeneral {
 	public static final List<String> DEFAULT_IGNORED_SOUND_EVENTS = Collections.unmodifiableList(Arrays.asList(
@@ -44,7 +43,7 @@ public class ConfigDataGeneral {
 	
 	private void calculateCache() {
 		if(!cached) {
-			ignoredSoundEventsSet = ConfigHelper.parseToSet(ignoredSoundEvents, Identifier::of);
+			ignoredSoundEventsSet = ConfigHelper.parseToSet(ignoredSoundEvents, Identifier::parse);
 			
 			cached = true;
 		}

@@ -16,12 +16,12 @@
 package me.andre111.dynamicsf.filter;
 
 import me.andre111.dynamicsf.config.Config;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.sound.SoundInstance;
-import net.minecraft.fluid.FluidState;
-import net.minecraft.registry.tag.FluidTags;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.material.FluidState;
 
 public class LiquidFilter {
 	private static boolean enabled = false;
@@ -30,8 +30,8 @@ public class LiquidFilter {
     private static float targetLowPassGain = 1.0f;
     private static float targetLowPassGainHF = 1.0f;
 
-	public static void updateGlobal(MinecraftClient client) {
-		if(client.world != null && client.player != null && client.isRunning()) {
+	public static void updateGlobal(Minecraft client) {
+		if(client.level != null && client.player != null && client.isRunning()) {
 			update(client);
 		} else {
 			reset();
@@ -60,22 +60,22 @@ public class LiquidFilter {
         targetLowPassGainHF = 1.0f;
 	}
 
-	private static void update(MinecraftClient client) {
+	private static void update(Minecraft client) {
 		enabled = Config.getData().liquidFilter.enabled;
 		
 		if(enabled) {
 			BlockPos playerPos = new BlockPos(
-            		MathHelper.floor(client.player.getPos().getX()), 
-            		MathHelper.floor(client.player.getPos().getY() + client.player.getEyeHeight(client.player.getPose())), 
-            		MathHelper.floor(client.player.getPos().getZ())
+            		Mth.floor(client.player.position().x()), 
+            		Mth.floor(client.player.position().y() + client.player.getEyeHeight(client.player.getPose())), 
+            		Mth.floor(client.player.position().z())
             		);
 			
 			// update target values
-			FluidState fluidState = client.world.getFluidState(playerPos);
-			if(fluidState.isIn(FluidTags.WATER)) {
+			FluidState fluidState = client.level.getFluidState(playerPos);
+			if(fluidState.is(FluidTags.WATER)) {
                 targetLowPassGain = Config.getData().liquidFilter.waterGain;
                 targetLowPassGainHF = Config.getData().liquidFilter.waterGainHF;
-			} else if(fluidState.isIn(FluidTags.LAVA)) {
+			} else if(fluidState.is(FluidTags.LAVA)) {
                 targetLowPassGain = Config.getData().liquidFilter.lavaGain;
                 targetLowPassGainHF = Config.getData().liquidFilter.lavaGainHF;
 			} else {

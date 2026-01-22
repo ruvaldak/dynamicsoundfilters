@@ -29,10 +29,10 @@
   ],
 
   "depends": {
-    "cloth-config2": ">=15.0.0",
-    "fabricloader": ">=0.15.11",
-    "fabric-api": ">=0.100.3",
-    "minecraft": "~1.21.1"
+    "cloth-config2": ">=21.0.0",
+    "fabricloader": ">=0.18.0",
+    "fabric-api": ">=0.141.0",
+    "minecraft": "~1.21.11"
   },
   "suggests": {
     "modmenu": "*"

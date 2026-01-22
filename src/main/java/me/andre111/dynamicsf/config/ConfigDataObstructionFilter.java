@@ -17,11 +17,10 @@ package me.andre111.dynamicsf.config;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
-import net.minecraft.registry.Registries;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 
 public class ConfigDataObstructionFilter {
 	public static final List<Identifier> DEFAULT_HIGH_OBSTRUCTION_BLOCKS = ofBlocks(
@@ -34,7 +33,7 @@ public class ConfigDataObstructionFilter {
 	);
 	private static List<Identifier> ofBlocks(Block... blocks) {
 		List<Identifier> list = new ArrayList<>();
-		for(Block block : blocks) list.add(Registries.BLOCK.getId(block));
+		for(Block block : blocks) list.add(BuiltInRegistries.BLOCK.getKey(block));
 		return list;
 	}
 	

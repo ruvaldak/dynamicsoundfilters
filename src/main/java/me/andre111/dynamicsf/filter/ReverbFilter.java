@@ -25,17 +25,17 @@ import java.util.TreeSet;
 import org.lwjgl.openal.EXTEfx;
 
 import me.andre111.dynamicsf.config.Config;
-import net.minecraft.block.BlockState;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.sound.SoundInstance;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.registry.Registries;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.Heightmap;
-import net.minecraft.world.chunk.Chunk;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 public class ReverbFilter {
 	private static int id = -1;
@@ -49,9 +49,9 @@ public class ReverbFilter {
 
 	private static float density = 0.2f;
 	private static float diffusion = 0.6f;
-	private static float gain = 0.15f;
+	private static float gain = 1.0f;
 	private static float gainHF = 0.8f;
-	private static float decayTime = 0.1f;
+	private static float decayTime = 10.0f;
 	private static float decayHFRatio = 0.7f;
 	private static float reflectionsGain = 0.0f;
 	private static float reflectionsDelay = 0.0f;
@@ -68,8 +68,8 @@ public class ReverbFilter {
 		slot = EXTEfx.alGenAuxiliaryEffectSlots();
 	}
 	
-	public static void updateGlobal(MinecraftClient client) {
-		if(client.world != null && client.player != null && client.isRunning()) {
+	public static void updateGlobal(Minecraft client) {
+		if(client.level != null && client.player != null && client.isRunning()) {
 			update(client);
 		} else {
 			reset();
@@ -102,16 +102,16 @@ public class ReverbFilter {
 		lateReverbDelay = 0;
 		airAbsorptionGainHF = Config.getData().reverbFilter.airAbsorptionGainHF;
 		
-		density = MathHelper.clamp(density, EXTEfx.AL_REVERB_MIN_DENSITY, EXTEfx.AL_REVERB_MAX_DENSITY);
-		diffusion = MathHelper.clamp(diffusion, EXTEfx.AL_REVERB_MIN_DIFFUSION, EXTEfx.AL_REVERB_MAX_DIFFUSION);
-		gain = MathHelper.clamp(gain, EXTEfx.AL_REVERB_MIN_GAIN, EXTEfx.AL_REVERB_MAX_GAIN);
-		gainHF = MathHelper.clamp(gainHF, EXTEfx.AL_REVERB_MIN_GAINHF, EXTEfx.AL_REVERB_MAX_GAINHF);
-		decayHFRatio = MathHelper.clamp(decayHFRatio, EXTEfx.AL_REVERB_MIN_DECAY_HFRATIO, EXTEfx.AL_REVERB_MAX_DECAY_HFRATIO);
-		airAbsorptionGainHF = MathHelper.clamp(gainHF, EXTEfx.AL_REVERB_MIN_AIR_ABSORPTION_GAINHF, EXTEfx.AL_REVERB_MAX_AIR_ABSORPTION_GAINHF);
-		decayHFLimit = MathHelper.clamp(decayHFLimit, EXTEfx.AL_REVERB_MIN_DECAY_HFLIMIT, EXTEfx.AL_REVERB_MAX_DECAY_HFLIMIT);
+		density = Mth.clamp(density, EXTEfx.AL_REVERB_MIN_DENSITY, EXTEfx.AL_REVERB_MAX_DENSITY);
+		diffusion = Mth.clamp(diffusion, EXTEfx.AL_REVERB_MIN_DIFFUSION, EXTEfx.AL_REVERB_MAX_DIFFUSION);
+		gain = Mth.clamp(gain, EXTEfx.AL_REVERB_MIN_GAIN, EXTEfx.AL_REVERB_MAX_GAIN);
+		gainHF = Mth.clamp(gainHF, EXTEfx.AL_REVERB_MIN_GAINHF, EXTEfx.AL_REVERB_MAX_GAINHF);
+		decayHFRatio = Mth.clamp(decayHFRatio, EXTEfx.AL_REVERB_MIN_DECAY_HFRATIO, EXTEfx.AL_REVERB_MAX_DECAY_HFRATIO);
+		airAbsorptionGainHF = Mth.clamp(gainHF, EXTEfx.AL_REVERB_MIN_AIR_ABSORPTION_GAINHF, EXTEfx.AL_REVERB_MAX_AIR_ABSORPTION_GAINHF);
+		decayHFLimit = Mth.clamp(decayHFLimit, EXTEfx.AL_REVERB_MIN_DECAY_HFLIMIT, EXTEfx.AL_REVERB_MAX_DECAY_HFLIMIT);
 	}
 
-	private static void update(MinecraftClient client) {
+	private static void update(Minecraft client) {
 		enabled = Config.getData().reverbFilter.enabled;
 		int maxBlocks = Config.getData().reverbFilter.maxBlocks;
 		boolean checkSky = Config.getData().reverbFilter.checkSky;
@@ -125,7 +125,9 @@ public class ReverbFilter {
 		float lateReverbDelayMultiplier = Config.getData().reverbFilter.lateReverbDelayMultiplier;
 
 		// get base reverb
-		Identifier dimension = client.world.getRegistryKey().getValue();
+		//Identifier dimension = client.level.dimension().location();
+
+		Identifier dimension = client.level.dimension().identifier();
 		float baseReverb = Config.getData().reverbFilter.getDimensionBaseReverb(dimension);
 
 		if(enabled && tickCount++ == 20) {
@@ -135,9 +137,9 @@ public class ReverbFilter {
 
 			// scan surroundings
 			BlockPos playerPos = new BlockPos(
-					MathHelper.floor(client.player.getPos().getX()), 
-					MathHelper.floor(client.player.getPos().getY() + client.player.getEyeHeight(client.player.getPose())), 
-					MathHelper.floor(client.player.getPos().getZ())
+					Mth.floor(client.player.position().x()), 
+					Mth.floor(client.player.position().y() + client.player.getEyeHeight(client.player.getPose())), 
+					Mth.floor(client.player.position().z())
 					);
 
 			// sample random blocks in surroundings
@@ -150,10 +152,10 @@ public class ReverbFilter {
 				BlockPos current = toVisit.remove(random.nextInt(toVisit.size()));
 				visited.add(current);
 				for(Direction direction : Direction.values()) {
-					BlockPos pos = current.offset(direction);
-					BlockState blockState = client.world.getBlockState(pos);
-					Identifier blockID = Registries.BLOCK.getId(blockState.getBlock());
-					if (!blockState.isSolidBlock(client.world, pos)) {
+					BlockPos pos = current.relative(direction);
+					BlockState blockState = client.level.getBlockState(pos);
+					Identifier blockID = BuiltInRegistries.BLOCK.getKey(blockState.getBlock());
+					if (!blockState.isRedstoneConductor(client.level, pos)) {
 						if (!visited.contains(pos) && !toVisit.contains(pos)) {
 							toVisit.add(pos);
 						}
@@ -192,11 +194,11 @@ public class ReverbFilter {
 			// calculate sky factor
 			float skyFactor = 0;
 			if(checkSky && roomSize == maxBlocks) {
-				if(hasSkyAbove(client.world, playerPos)) skyFactor += 1;
+				if(hasSkyAbove(client.level, playerPos)) skyFactor += 1;
 				Direction[] directions = new Direction[] { Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST};
 				for(Direction direction : directions) {
-					if(hasSkyAbove(client.world, playerPos.offset(direction, random.nextInt(5) + 5))) skyFactor += 1;
-					if(hasSkyAbove(client.world, playerPos.offset(direction, random.nextInt(5) + 5).offset(Direction.UP, 5))) skyFactor += 1;
+					if(hasSkyAbove(client.level, playerPos.relative(direction, random.nextInt(5) + 5))) skyFactor += 1;
+					if(hasSkyAbove(client.level, playerPos.relative(direction, random.nextInt(5) + 5).relative(Direction.UP, 5))) skyFactor += 1;
 				}
 			}
 			skyFactor = 1.0f - skyFactor / 9.0f;
@@ -226,11 +228,11 @@ public class ReverbFilter {
 			
 			// clamp values
 			
-			decayTime = MathHelper.clamp(decayTime, EXTEfx.AL_REVERB_MIN_DECAY_TIME, EXTEfx.AL_REVERB_MAX_DECAY_TIME);
-			reflectionsGain = MathHelper.clamp(reflectionsGain, EXTEfx.AL_REVERB_MIN_REFLECTIONS_GAIN, EXTEfx.AL_REVERB_MAX_REFLECTIONS_GAIN);
-			reflectionsDelay = MathHelper.clamp(reflectionsDelay, EXTEfx.AL_REVERB_MIN_REFLECTIONS_DELAY, EXTEfx.AL_REVERB_MAX_REFLECTIONS_DELAY);
-			lateReverbGain = MathHelper.clamp(lateReverbGain, EXTEfx.AL_REVERB_MIN_LATE_REVERB_GAIN, EXTEfx.AL_REVERB_MAX_LATE_REVERB_GAIN);
-			lateReverbDelay = MathHelper.clamp(lateReverbDelay, EXTEfx.AL_REVERB_MIN_LATE_REVERB_DELAY, EXTEfx.AL_REVERB_MAX_LATE_REVERB_DELAY);
+			decayTime = Mth.clamp(decayTime, EXTEfx.AL_REVERB_MIN_DECAY_TIME, EXTEfx.AL_REVERB_MAX_DECAY_TIME);
+			reflectionsGain = Mth.clamp(reflectionsGain, EXTEfx.AL_REVERB_MIN_REFLECTIONS_GAIN, EXTEfx.AL_REVERB_MAX_REFLECTIONS_GAIN);
+			reflectionsDelay = Mth.clamp(reflectionsDelay, EXTEfx.AL_REVERB_MIN_REFLECTIONS_DELAY, EXTEfx.AL_REVERB_MAX_REFLECTIONS_DELAY);
+			lateReverbGain = Mth.clamp(lateReverbGain, EXTEfx.AL_REVERB_MIN_LATE_REVERB_GAIN, EXTEfx.AL_REVERB_MAX_LATE_REVERB_GAIN);
+			lateReverbDelay = Mth.clamp(lateReverbDelay, EXTEfx.AL_REVERB_MIN_LATE_REVERB_DELAY, EXTEfx.AL_REVERB_MAX_LATE_REVERB_DELAY);
 			
 			// apply values
 			EXTEfx.alAuxiliaryEffectSlotf(slot, EXTEfx.AL_EFFECTSLOT_GAIN, 0);
@@ -255,15 +257,15 @@ public class ReverbFilter {
 		}
 	}
 
-	private static boolean hasSkyAbove(ClientWorld world, BlockPos pos) {
-		if(world.getDimension().hasCeiling()) return false;
+	private static boolean hasSkyAbove(ClientLevel world, BlockPos pos) {
+		if(world.dimensionType().hasCeiling()) return false;
 		
-		Chunk chunk = world.getChunk(pos);
-		Heightmap heightMap = chunk.getHeightmap(Heightmap.Type.MOTION_BLOCKING);
-		int x = pos.getX() - chunk.getPos().getStartX();
-		int z = pos.getZ() - chunk.getPos().getStartZ();
+		ChunkAccess chunk = world.getChunk(pos);
+		Heightmap heightMap = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.MOTION_BLOCKING);
+		int x = pos.getX() - chunk.getPos().getMinBlockX();
+		int z = pos.getZ() - chunk.getPos().getMinBlockZ();
 		x = Math.max(0, Math.min(x, 15));
 		z = Math.max(0, Math.min(z, 15));
-		return heightMap != null && heightMap.get(x, z) <= pos.getY();
+		return heightMap != null && heightMap.getFirstAvailable(x, z) <= pos.getY();
 	}
 }

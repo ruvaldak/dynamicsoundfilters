@@ -23,15 +23,15 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import org.lwjgl.openal.EXTEfx;
 
 import me.andre111.dynamicsf.config.Config;
-import net.minecraft.block.BlockState;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.sound.SoundInstance;
-import net.minecraft.client.sound.SoundInstance.AttenuationType;
-import net.minecraft.registry.Registries;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance.Attenuation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 public class ObstructionFilter {
 	private static int id = -1;
@@ -50,10 +50,10 @@ public class ObstructionFilter {
         EXTEfx.alFilteri(id, EXTEfx.AL_FILTER_TYPE, EXTEfx.AL_FILTER_LOWPASS);
 	}
 	
-	public static void updateGlobal(MinecraftClient client) {
+	public static void updateGlobal(Minecraft client) {
 		LiquidFilter.updateGlobal(client);
 		
-		if(client.world != null && client.player != null && client.isRunning()) {
+		if(client.level != null && client.player != null && client.isRunning()) {
 			update(client);
 		} else {
 			reset();
@@ -72,7 +72,7 @@ public class ObstructionFilter {
 		}
 		
 		// process this filter
-		if(enabled && soundInstance.getAttenuationType() == AttenuationType.LINEAR) {
+		if(enabled && soundInstance.getAttenuation() == Attenuation.LINEAR) {
 			Float obstructionAmount = obstructions.get(soundInstance);
 			if(obstructionAmount == null) {
 				toScan.add(soundInstance);
@@ -81,13 +81,13 @@ public class ObstructionFilter {
 			
 			if(obstructionAmount > 0.01) {
 				lowPassGain = lowPassGain * (1.0f - obstructionAmount);
-				lowPassGainHF = lowPassGainHF * (1.0f - MathHelper.sqrt(obstructionAmount));
+				lowPassGainHF = lowPassGainHF * (1.0f - Mth.sqrt(obstructionAmount));
 			}
 		}
 		if(lowPassGain >= 1.0f && lowPassGainHF >= 1.0f) return false;
 
-        lowPassGain = MathHelper.clamp(lowPassGain, EXTEfx.AL_LOWPASS_MIN_GAIN, EXTEfx.AL_LOWPASS_MAX_GAIN);
-        lowPassGainHF = MathHelper.clamp(lowPassGainHF, EXTEfx.AL_LOWPASS_MIN_GAINHF, EXTEfx.AL_LOWPASS_MAX_GAINHF);
+        lowPassGain = Mth.clamp(lowPassGain, EXTEfx.AL_LOWPASS_MIN_GAIN, EXTEfx.AL_LOWPASS_MAX_GAIN);
+        lowPassGainHF = Mth.clamp(lowPassGainHF, EXTEfx.AL_LOWPASS_MIN_GAINHF, EXTEfx.AL_LOWPASS_MAX_GAINHF);
 		
         EXTEfx.alFilterf(id, EXTEfx.AL_LOWPASS_GAIN, lowPassGain);
         EXTEfx.alFilterf(id, EXTEfx.AL_LOWPASS_GAINHF, lowPassGainHF);
@@ -104,13 +104,13 @@ public class ObstructionFilter {
 		obstructions.clear();
 	}
 
-	private static void update(MinecraftClient client) {
+	private static void update(Minecraft client) {
 		enabled = Config.getData().obstructionFilter.enabled;
 		if(!enabled) return;
 		if(id == -1) reinit();
 		
 		// remove finished / stopped sounds
-		obstructions.entrySet().removeIf(entry -> !client.getSoundManager().isPlaying(entry.getKey()));
+		obstructions.entrySet().removeIf(entry -> !client.getSoundManager().isActive(entry.getKey()));
 		
 		// add new sounds
 		SoundInstance newSoundInstance = null;
@@ -124,24 +124,24 @@ public class ObstructionFilter {
 		}
 	}
 	
-	private static float getObstructionAmount(MinecraftClient client, SoundInstance soundInstance) {
+	private static float getObstructionAmount(Minecraft client, SoundInstance soundInstance) {
 		float obstructionStep = Config.getData().obstructionFilter.obstructionStep;
 		float obstructionMax = Config.getData().obstructionFilter.obstructionMax;
 		
 		// determine and validate positions
-		Vec3d playerPosD = client.player.getPos().add(0, client.player.getEyeHeight(client.player.getPose()), 0);
-		Vec3d soundPosD = new Vec3d(soundInstance.getX(), soundInstance.getY(), soundInstance.getZ());
-		Vec3d currentPosD = soundPosD;
+		Vec3 playerPosD = client.player.position().add(0, client.player.getEyeHeight(client.player.getPose()), 0);
+		Vec3 soundPosD = new Vec3(soundInstance.getX(), soundInstance.getY(), soundInstance.getZ());
+		Vec3 currentPosD = soundPosD;
 		if(Double.isNaN(playerPosD.x) || Double.isNaN(playerPosD.y) || Double.isNaN(playerPosD.z)) return 0;
 		if(Double.isNaN(soundPosD.x) || Double.isNaN(soundPosD.y) || Double.isNaN(soundPosD.z)) return 0;
-		BlockPos playerPos = BlockPos.ofFloored(playerPosD);
-		BlockPos.Mutable currentPos = new BlockPos.Mutable(soundPosD.x, soundPosD.y, soundPosD.z);
+		BlockPos playerPos = BlockPos.containing(playerPosD);
+		BlockPos.MutableBlockPos currentPos = new BlockPos.MutableBlockPos(soundPosD.x, soundPosD.y, soundPosD.z);
 		
 		// check obstruction
 		float obstruction = 0.0f;
 		for(int i=0; i<100; i++) {
 			// store previous positions and check for completion
-			Vec3d prevPosD = currentPosD;
+			Vec3 prevPosD = currentPosD;
 			if(playerPos.equals(currentPos)) return obstruction;
 			
 			// find smallest full block step "along line"
@@ -157,13 +157,13 @@ public class ObstructionFilter {
 			double progressPercent = Math.min(Math.min(progressPercentX, progressPercentY), progressPercentZ);
 			
 			// go to next block position
-			currentPosD = new Vec3d(soundPosD.x + (playerPosD.x - soundPosD.x) * progressPercent, soundPosD.y + (playerPosD.y - soundPosD.y) * progressPercent, soundPosD.z + (playerPosD.z - soundPosD.z) * progressPercent);
+			currentPosD = new Vec3(soundPosD.x + (playerPosD.x - soundPosD.x) * progressPercent, soundPosD.y + (playerPosD.y - soundPosD.y) * progressPercent, soundPosD.z + (playerPosD.z - soundPosD.z) * progressPercent);
 			currentPos.set(currentPosD.x, currentPosD.y, currentPosD.z);
 			
 			// check for obstruction and add amount
-			BlockState blockState = client.world.getBlockState(currentPos);
-			if(blockState.isFullCube(client.world, currentPos)) {
-				Identifier blockID = Registries.BLOCK.getId(blockState.getBlock());
+			BlockState blockState = client.level.getBlockState(currentPos);
+			if(blockState.isCollisionShapeFullBlock(client.level, currentPos)) {
+				Identifier blockID = BuiltInRegistries.BLOCK.getKey(blockState.getBlock());
 				float newObstruction = Config.getData().obstructionFilter.highObstructionBlocks.contains(blockID) ? obstructionStep * 2.0f : obstructionStep;
 				obstruction += newObstruction * currentPosD.distanceTo(prevPosD);
 				if(obstruction > obstructionMax) return obstructionMax;
